@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Your True Niche</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff; /* A very light blue */
+        }
+        .main-container {
+            background-image: radial-gradient(circle at top left, #e0f2fe, #dcfce7);
+        }
+        .brand-headline {
+            font-family: 'Poppins', sans-serif;
+        }
+        .btn-primary {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .progress-bar-inner {
+            transition: width 0.4s ease-in-out;
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Custom checkbox style */
+        .custom-checkbox:checked {
+            background-color: #0891b2;
+            border-color: #0891b2;
+        }
+        .custom-checkbox:checked::after {
+             content: '✔';
+             color: white;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             font-size: 0.9rem;
+        }
+        [v-cloak] {
+            display: none;
+        }
+        .tooltip-fade-enter-active, .tooltip-fade-leave-active {
+          transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .tooltip-fade-enter-from, .tooltip-fade-leave-to {
+          opacity: 0;
+          transform: translateY(-5px);
+        }
+        .gemini-spinner {
+            border-color: #155e75;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="app" v-cloak class="main-container min-h-screen w-full flex flex-col items-center p-4 selection:bg-teal-200">
+
+        <!-- Header -->
+        <header class="w-full max-w-4xl mx-auto flex justify-between items-center py-4 px-2">
+            <div class="flex items-center gap-2 text-sm text-slate-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 11v4a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1z"/><path d="M12 7V3"/></svg>
+                <span class="font-medium" v-text="translations[language].privacyFirst"></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-sm text-slate-500" v-text="`${translations[language].accessed}: ${accessCounter}`"></div>
+                <div class="language-toggle flex border border-slate-300 rounded-full text-sm">
+                    <button @click="setLanguage('en')" :class="{'bg-white text-teal-600 shadow rounded-full': language === 'en'}" class="px-3 py-1 font-semibold text-slate-500 transition-colors">EN</button>
+                    <button @click="setLanguage('hi')" :class="{'bg-white text-teal-600 shadow rounded-full': language === 'hi'}" class="px-3 py-1 font-semibold text-slate-500 transition-colors">HI</button>
+                    <button @click="setLanguage('gu')" :class="{'bg-white text-teal-600 shadow rounded-full': language === 'gu'}" class="px-3 py-1 font-semibold text-slate-500 transition-colors">GU</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="w-full max-w-2xl mx-auto flex-grow flex items-center justify-center">
+
+            <!-- Landing Page -->
+            <section v-if="screen === 'landing'" class="text-center p-4">
+                <h1 class="brand-headline text-4xl md:text-5xl font-bold text-slate-800" v-text="translations[language].landingTitle"></h1>
+                <p class="mt-4 max-w-xl mx-auto text-slate-600" v-text="translations[language].landingSubtitle"></p>
+                <button @click="startQuiz" class="btn-primary mt-8 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-full text-lg" v-text="translations[language].startNow"></button>
+            </section>
+
+            <!-- Question Screen -->
+            <section v-if="screen === 'question'" class="w-full bg-white/70 backdrop-blur-sm rounded-2xl shadow-lg p-6 md:p-8">
+                <!-- Progress -->
+                <div class="progress mb-6">
+                    <p class="text-sm font-medium text-slate-500 mb-2" v-text="`${translations[language].question} ${currentQuestionIndex + 1} ${translations[language].of} 20`"></p>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5">
+                        <div class="bg-teal-500 h-2.5 rounded-full progress-bar-inner" :style="{width: progressPercentage + '%'}"></div>
+                    </div>
+                </div>
+
+                <!-- Question & Tooltip -->
+                <div class="flex items-start gap-2 mb-4">
+                    <h2 class="text-2xl font-semibold flex-grow" v-text="currentQuestion.text[language]"></h2>
+                    <button @click="toggleTooltip(currentQuestion.id)" class="shrink-0 w-7 h-7 flex items-center justify-center bg-slate-200 text-slate-500 rounded-full hover:bg-slate-300 transition">?</button>
+                </div>
+                
+                <transition name="tooltip-fade">
+                    <div v-if="activeTooltipId === currentQuestion.id" class="p-3 mb-6 bg-teal-50 text-teal-800 border-l-4 border-teal-400 rounded-md text-sm">
+                        <p><strong class="font-semibold">{{ translations[language].whyThisQuestion }}</strong> {{ currentQuestion.tooltip[language] }}</p>
+                    </div>
+                </transition>
+                
+                <!-- Options -->
+                <div class="space-y-4 mb-6">
+                    <label v-for="(option, index) in currentQuestion.options[language]" :key="index" class="flex items-center p-4 bg-slate-50 rounded-lg border-2 border-slate-200 has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50 transition-all cursor-pointer">
+                        <input type="checkbox" :value="currentQuestion.options.en[index]" v-model="answers[currentQuestionIndex].selected" class="appearance-none w-5 h-5 border-2 border-slate-300 rounded-md custom-checkbox shrink-0">
+                        <span class="ml-3 text-slate-700 font-medium">{{ option }}</span>
+                    </label>
+                </div>
+                
+                <!-- Other Textarea -->
+                <div>
+                    <label for="other" class="block font-medium text-slate-600 mb-2">{{ translations[language].otherLabel }}</label>
+                    <textarea id="other" v-model="answers[currentQuestionIndex].otherText" :placeholder="translations[language].otherPlaceholder" rows="4" class="w-full p-3 border-2 border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"></textarea>
+                    <p class="text-xs text-slate-400 mt-1">{{ translations[language].microcopyPrivate }}</p>
+                </div>
+
+                <!-- Navigation -->
+                <div class="mt-8 flex justify-between items-center">
+                    <button @click="prevQuestion" :disabled="currentQuestionIndex === 0" class="px-6 py-2 rounded-full font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition" v-text="translations[language].back"></button>
+                    <button v-if="currentQuestionIndex < questions.length - 1" @click="nextQuestion" class="btn-primary px-8 py-2 rounded-full font-bold text-white bg-teal-600 hover:bg-teal-700 transition" v-text="translations[language].next"></button>
+                    <button v-if="currentQuestionIndex === questions.length - 1" @click="finishQuiz" class="btn-primary px-8 py-2 rounded-full font-bold text-white bg-green-600 hover:bg-green-700 transition" v-text="translations[language].finish"></button>
+                </div>
+            </section>
+
+            <!-- Results Screen -->
+            <section v-if="screen === 'results'" class="w-full bg-white/70 backdrop-blur-sm rounded-2xl shadow-lg p-6 md:p-8 animate-fade-in">
+                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-md mb-6" role="alert">
+                    <p class="font-bold">{{ translations[language].screenshotTitle }}</p>
+                    <p>{{ translations[language].screenshotText }}</p>
+                </div>
+
+                <h2 class="brand-headline text-3xl font-bold mb-6 text-slate-800">{{ translations[language].resultsTitle }}</h2>
+
+                <!-- Niches -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-semibold mb-4 border-b-2 border-teal-200 pb-2">{{ translations[language].nichesTitle }}</h3>
+                    <div class="space-y-4">
+                        <div v-for="(niche, index) in results.niches" :key="niche.name" class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                            <h4 class="font-bold text-lg text-teal-700">{{ index + 1 }}. {{ niche.name }}</h4>
+                            <p class="text-slate-600 text-sm mt-1">{{ niche.reason }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deep Dive into Top Niche -->
+                <div v-if="results.topNiche.name" class="pt-6 border-t-2 border-slate-200">
+                    <h3 class="brand-headline text-2xl font-bold mb-4 text-slate-800">{{ translations[language].deepDiveTitle }}: {{ results.topNiche.name }}</h3>
+                    <p class="mb-6 text-slate-600">{{ results.topNiche.description }}</p>
+                    <div class="mb-6"><h4 class="text-lg font-semibold mb-3 text-teal-700">{{ translations[language].qualitiesTitle }}</h4><ul class="list-disc list-inside space-y-2 text-slate-700"><li v-for="quality in results.topNiche.qualities">{{ quality }}</li></ul></div>
+                    <div class="mb-6"><h4 class="text-lg font-semibold mb-3 text-teal-700">{{ translations[language].careerPathsTitle }}</h4><div class="flex flex-wrap gap-2"><span v-for="path in results.topNiche.careerPaths" class="bg-teal-100 text-teal-800 text-sm font-medium px-3 py-1 rounded-full">{{ path }}</span></div></div>
+                    <div class="mb-6"><h4 class="text-lg font-semibold mb-3 text-teal-700">{{ translations[language].firstStepsTitle }}</h4><ul class="list-decimal list-inside space-y-2 text-slate-700"><li v-for="step in results.topNiche.firstSteps">{{ step }}</li></ul></div>
+                </div>
+
+                <!-- Gemini AI Analysis Section -->
+                <div class="mt-8 pt-8 border-t-2 border-dashed border-slate-300">
+                    <div v-if="!geminiAnalysis && !isGeminiLoading && !geminiError" class="text-center">
+                         <h3 class="brand-headline text-2xl font-bold mb-2 text-slate-800">{{ translations[language].geminiTitle }}</h3>
+                         <p class="text-slate-600 mb-4">{{ translations[language].geminiSubtitle }}</p>
+                         <button @click="getGeminiAnalysis" class="btn-primary bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white font-bold py-3 px-6 rounded-full text-base flex items-center justify-center gap-2 mx-auto">
+                            <span>✨ {{ translations[language].geminiAction }}</span>
+                         </button>
+                    </div>
+                    
+                    <div v-if="isGeminiLoading" class="flex flex-col items-center justify-center text-center p-4">
+                        <div class="w-10 h-10 border-4 gemini-spinner rounded-full mb-3"></div>
+                        <p class="text-slate-600 font-medium">{{ translations[language].geminiLoading }}</p>
+                    </div>
+
+                    <div v-if="geminiError" class="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 rounded-md" role="alert">
+                        <p class="font-bold">Error</p>
+                        <p>{{ geminiError }}</p>
+                    </div>
+
+                    <div v-if="geminiAnalysis" class="space-y-6">
+                        <h3 class="brand-headline text-2xl font-bold text-slate-800">{{ translations[language].geminiReportTitle }}</h3>
+                        <div>
+                            <h4 class="text-lg font-semibold mb-2 text-teal-700">{{ translations[language].geminiNarrativeTitle }}</h4>
+                            <p class="text-slate-700 whitespace-pre-wrap">{{ geminiAnalysis.personalNarrative }}</p>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold mb-2 text-teal-700">{{ translations[language].geminiTalentsTitle }}</h4>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li v-for="talent in geminiAnalysis.hiddenTalents">{{ talent }}</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold mb-2 text-teal-700">{{ translations[language].geminiProjectTitle }}</h4>
+                            <div class="p-4 bg-teal-50/50 rounded-lg border border-teal-200">
+                                <p class="font-semibold text-teal-800">{{ geminiAnalysis.creativeFirstProject.title }}</p>
+                                <p class="text-sm text-teal-700 mt-1">{{ geminiAnalysis.creativeFirstProject.description }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confidence Score -->
+                <div class="mt-8 pt-8 border-t-2 border-slate-200">
+                    <h3 class="text-xl font-semibold mb-2">{{ translations[language].confidenceTitle }}</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 text-sm font-semibold rounded-full" :class="confidenceColor">{{ results.confidence.level }}</span>
+                        <p class="text-slate-600 text-sm">{{ results.confidence.reason }}</p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-8 flex flex-col sm:flex-row gap-4">
+                    <button @click="copyResults" class="w-full sm:w-auto flex-grow btn-primary px-6 py-3 rounded-full font-bold text-white bg-teal-600 hover:bg-teal-700 transition flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        {{ copyButtonText }}
+                    </button>
+                    <button @click="tryAgain" class="w-full sm:w-auto flex-grow px-6 py-3 rounded-full font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 transition" v-text="translations[language].tryAgain"></button>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="w-full max-w-4xl mx-auto text-center py-4 mt-8">
+            <p class="text-xs text-slate-500 flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-600"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span v-html="translations[language].footerText"></span>
+            </p>
+        </footer>
+    </div>
+    
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+    const { createApp, ref, computed, onMounted } = Vue;
+
+    // --- Firebase Configuration ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7H_i24iDpBvgXVntj52Yb-rjsGSj_GSg",
+      authDomain: "niche-finder-counter.firebaseapp.com",
+      projectId: "niche-finder-counter",
+      storageBucket: "niche-finder-counter.appspot.com",
+      messagingSenderId: "20992815959",
+      appId: "1:20992815959:web:b014d1051ff4f325eac412"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    createApp({
+        setup() {
+            const screen = ref('landing');
+            const language = ref('en');
+            const accessCounter = ref(0);
+            const currentQuestionIndex = ref(0);
+            const copyButtonText = ref('');
+            const activeTooltipId = ref(null);
+            const geminiAnalysis = ref(null);
+            const isGeminiLoading = ref(false);
+            const geminiError = ref(null);
+            
+            let counterRef;
+            const appId = 'default-niche-finder';
+
+            const translations = {
+                en: {
+                    privacyFirst: "Privacy-first", accessed: "Accessed", landingTitle: "Do you want to know your true niche and potential?", landingSubtitle: "Answer 20 deep questions. No login. No data stored. Take a screenshot of your results.", startNow: "Start Now", question: "Question", of: "of", otherLabel: "Other (write your own)", otherPlaceholder: "Long answers are welcome. This is private — only on your device.", microcopyPrivate: "This is private — only on your device.", back: "Back", next: "Next", finish: "Finish", screenshotTitle: "Important: Save Your Results!", screenshotText: "Take a screenshot now — your results are not stored and will be lost when you close this page.", resultsTitle: "Your Potential Niche Analysis", nichesTitle: "Probable Niche Areas", deepDiveTitle: "Deep Dive", qualitiesTitle: "Your Strengths & Qualities", careerPathsTitle: "Potential Career Paths", firstStepsTitle: "Actionable First Steps", confidenceTitle: "Confidence Score", copyInsights: "Copy Insights", copied: "Copied!", tryAgain: "Try Again", footerText: "Created for students by educators • No sign-up • Privacy-first",
+                    basedOnInterest: "Based on your interest in", whyThisQuestion: "Why this question?", geminiTitle: "Want Deeper Insights?", geminiSubtitle: "Let our AI life coach analyze your answers for a more personal report.", geminiAction: "Ask AI for a Deeper Personal Analysis", geminiLoading: "AI is analyzing your answers...", geminiReportTitle: "✨ Your Personal AI-Powered Report", geminiNarrativeTitle: "Your Personal Narrative", geminiTalentsTitle: "Your Hidden Talents", geminiProjectTitle: "A Creative First Project Idea"
+                },
+                hi: {
+                    privacyFirst: "प्राइवेसी-फर्स्ट", accessed: "उपयोग", landingTitle: "क्या आप अपनी असली जगह और क्षमता जानना चाहते हैं?", landingSubtitle: "20 गहरे सवालों के जवाब दें। कोई लॉगिन नहीं। कोई डेटा संग्रहीत नहीं। अपने परिणामों का स्क्रीनशॉट लें।", startNow: "अभी शुरू करें", question: "प्रश्न", of: "/", otherLabel: "अन्य (अपना लिखें)", otherPlaceholder: "लंबे उत्तरों का स्वागत है। यह निजी है - केवल आपके डिवाइस पर।", microcopyPrivate: "यह निजी है - केवल आपके डिवाइस पर।", back: "वापस", next: "अगला", finish: "समाप्त", screenshotTitle: "महत्वपूर्ण: अपने परिणाम सहेजें!", screenshotText: "अभी एक स्क्रीनशॉट लें - आपके परिणाम संग्रहीत नहीं हैं और इस पृष्ठ को बंद करने पर खो जाएंगे।", resultsTitle: "आपकी संभावित जगह का विश्लेषण", nichesTitle: "संभावित विशेषज्ञता के क्षेत्र", deepDiveTitle: "गहन विश्लेषण", qualitiesTitle: "आपकी ताकत और गुण", careerPathsTitle: "संभावित करियर पथ", firstStepsTitle: "कार्रवाई योग्य पहले कदम", confidenceTitle: "आत्मविश्वास स्कोर", copyInsights: "निष्कर्ष कॉपी करें", copied: "कॉपी किया गया!", tryAgain: "फिर से कोशिश करें", footerText: "शिक्षकों द्वारा छात्रों के लिए बनाया गया • कोई साइन-अप नहीं • प्राइवेसी-फर्स्ट",
+                    basedOnInterest: "आपकी रुचि के आधार पर", whyThisQuestion: "यह प्रश्न क्यों?", geminiTitle: "गहरी अंतर्दृष्टि चाहते हैं?", geminiSubtitle: "अधिक व्यक्तिगत रिपोर्ट के लिए हमारे AI जीवन कोच को आपके उत्तरों का विश्लेषण करने दें।", geminiAction: "AI से गहरी व्यक्तिगत विश्लेषण के लिए पूछें", geminiLoading: "AI आपके उत्तरों का विश्लेषण कर रहा है...", geminiReportTitle: "✨ आपकी व्यक्तिगत AI-संचालित रिपोर्ट", geminiNarrativeTitle: "आपकी व्यक्तिगत कहानी", geminiTalentsTitle: "आपकी छिपी प्रतिभाएं", geminiProjectTitle: "एक रचनात्मक पहली परियोजना का विचार"
+                },
+                gu: {
+                    privacyFirst: "પ્રાઇવસી-ફર્સ્ટ", accessed: "વપરાશ", landingTitle: "શું તમે તમારી સાચી જગ્યા અને ક્ષમતા જાણવા માંગો છો?", landingSubtitle: "૨૦ ઊંડા પ્રશ્નોના જવાબ આપો. કોઈ લોગિન નહીં. કોઈ ડેટા સંગ્રહિત નથી. તમારા પરિણામોનો સ્ક્રીનશોટ લો.", startNow: "હવે શરૂ કરો", question: "પ્રશ્ન", of: "/", otherLabel: "અન્ય (તમારું પોતાનું લખો)", otherPlaceholder: "લાંબા જવાબો આવકાર્ય છે. આ ખાનગી છે - ફક્ત તમારા ઉપકરણ પર.", microcopyPrivate: "આ ખાનગી છે - ફક્ત તમારા ઉપકરણ પર.", back: "પાછા", next: "આગળ", finish: "પૂર્ણ કરો", screenshotTitle: "મહત્વપૂર્ણ: તમારા પરિણામો સાચવો!", screenshotText: "હમણાં એક સ્ક્રીનશોટ લો - તમારા પરિણામો સંગ્રહિત નથી અને જ્યારે તમે આ પૃષ્ઠ બંધ કરશો ત્યારે તે ખોવાઈ જશે.", resultsTitle: "તમારી સંભવિત જગ્યાનું વિશ્લેષણ", nichesTitle: "સંભવિત વિશિષ્ટ ક્ષેત્રો", deepDiveTitle: "ઊંડાણપૂર્વક વિશ્લેષણ", qualitiesTitle: "તમારી શક્તિઓ અને ગુણો", careerPathsTitle: "સંભવિત કારકિર્દી પાથ", firstStepsTitle: "કાર્યવાહી યોગ્ય પ્રથમ પગલાં", confidenceTitle: "આત્મવિશ્વાસ સ્કોર", copyInsights: "આંતરદૃષ્ટિની નકલ કરો", copied: "નકલ કરેલ!", tryAgain: "ફરીથી પ્રયત્ન કરો", footerText: "શિક્ષકો દ્વારા વિદ્યાર્થીઓ માટે બનાવેલ • કોઈ સાઇન-અપ નહીં • પ્રાઇવસી-ફર્સ્ટ",
+                    basedOnInterest: "તમારા રસને આધારે", whyThisQuestion: "આ પ્રશ્ન શા માટે?", geminiTitle: "વધુ ઊંડાણપૂર્વકની આંતરદૃષ્ટિ જોઈએ છે?", geminiSubtitle: "વધુ વ્યક્તિગત અહેવાલ માટે અમારા AI જીવન કોચને તમારા જવાબોનું વિશ્લેષણ કરવા દો.", geminiAction: "AI પાસેથી ઊંડાણપૂર્વક વ્યક્તિગત વિશ્લેષણ માટે પૂછો", geminiLoading: "AI તમારા જવાબોનું વિશ્લેષણ કરી રહ્યું છે...", geminiReportTitle: "✨ તમારો વ્યક્તિગત AI-સંચાલિત અહેવાલ", geminiNarrativeTitle: "તમારી વ્યક્તિગત વાર્તા", geminiTalentsTitle: "તમારી છુપાયેલી પ્રતિભાઓ", geminiProjectTitle: "એક સર્જનાત્મક પ્રથમ પ્રોજેક્ટનો વિચાર"
+                }
+            };
+            
+            const questions = [
+                { id: 1, text: { en: "When you were a child, what activity made you lose track of time?", hi: "बचपन में कौन-सी गतिविधि में आप समय का एहसास खो देते थे?", gu: "બાળપણમાં કઈ પ્રવૃત્તિમાં તમે સમયનું ભાન ગુમાવી દીધું હતું?" }, tooltip: { en: "This uncovers your natural state of joy and engagement—a clue to your core passions.", hi: "यह आपकी खुशी और जुड़ाव की स्वाभाविक स्थिति को उजागर करता है—आपके मूल जुनून का एक सुराग।", gu: "આ તમારા આનંદ અને સંલગ્નતાની કુદરતી સ્થિતિને ઉજાગર કરે છે - તમારા મૂળ જુસ્સા માટેનો સંકેત." }, options: { en: ["Drawing / painting / art", "Playing outdoor games/sports", "Reading / storytelling", "Building / experimenting"], hi: ["चित्रकारी / पेंटिंग / कला", "बाहरी खेल / खेलकूद", "पढ़ना / कहानी सुनाना", "कुछ बनाना / प्रयोग करना"], gu: ["ચિત્રકામ / પેઇન્ટિંગ / કળા", "બહાર રમતો રમવી", "વાંચન / વાર્તા કહેવી", "કંઈક બનાવવું / પ્રયોગ કરવો"] }, tags: { "Drawing / painting / art": ["Creative"], "Reading / storytelling": ["Content", "Research"], "Building / experimenting": ["Tech", "Operations"] } },
+                { id: 2, text: { en: "Describe a recent moment when you felt completely in the flow.", hi: "हाल ही में कब आप पूरी तरह ‘flow’ में थे?", gu: "તાજેતરમાં ક્યારે તમે સંપૂર્ણ 'flow' અનુભવ્યું?" }, tooltip: { en: "This identifies modern activities that capture your full attention, pointing to skills you enjoy mastering.", hi: "यह उन आधुनिक गतिविधियों की पहचान करता है जो आपका पूरा ध्यान आकर्षित करती हैं, उन कौशलों की ओर इशारा करती हैं जिनमें आपको महारत हासिल करने में आनंद आता है।", gu: "આ તે આધુનિક પ્રવૃત્તિઓને ઓળખે છે જે તમારું સંપૂર્ણ ધ્યાન ખેંચે છે, તે કૌશલ્યો તરફ નિર્દેશ કરે છે જેમાં તમને નિપુણતા મેળવવામાં આનંદ આવે છે." }, options: { en: ["Studying/learning", "Gaming / performance", "Helping someone solve a problem", "Creating something (art, code, content)"], hi: ["पढ़ाई / सीखना", "गेमिंग / प्रदर्शन", "किसी की समस्या हल करने में मदद करना", "कुछ बनाना (कला, कोड, सामग्री)"], gu: ["અભ્યાસ / શીખવું", "ગેમિંગ / પ્રદર્શન", "કોઈની સમસ્યા હલ કરવામાં મદદ કરવી", "કંઈક બનાવવું (કલા, કોડ, સામગ્રી)"] }, tags: { "Studying/learning": ["Research", "Education"], "Helping someone solve a problem": ["Social Impact"], "Creating something (art, code, content)": ["Creative", "Tech", "Content"] } },
+                { id: 3, text: { en: "What kind of problems do people usually come to you to solve?", hi: "लोग आपसे किस तरह की समस्याएँ हल करवाने आते हैं?", gu: "લોકો સામાન્ય રીતે કઈ સમસ્યાઓ ઉકેલવા માટે તમારી પાસે આવે છે?" }, tooltip: { en: "This reveals the value others see in you and your innate talents for helping.", hi: "यह उस मूल्य को प्रकट करता है जो दूसरे आप में देखते हैं और मदद करने की आपकी जन्मजात प्रतिभाओं को।", gu: "આ તે મૂલ્યને પ્રગટ કરે છે જે અન્ય લોકો તમારામાં જુએ છે અને મદદ કરવા માટેની તમારી જન્મજાત પ્રતિભાઓને." }, options: { en: ["Teaching/explaining", "Technical / gadget help", "Emotional support / advice", "Organizing / planning"], hi: ["सिखाना / समझाना", "तकनीकी / गैजेट मदद", "भावनात्मक समर्थन / सलाह", "आयोजन / योजना बनाना"], gu: ["શીખવવું / સમજાવવું", "તકનીકી / ગેજેટ મદદ", "ભાવનાત્મક ટેકો / સલાહ", "આયોજન / યોજના બનાવવી"] }, tags: { "Teaching/explaining": ["Education"], "Technical / gadget help": ["Tech"], "Emotional support / advice": ["Social Impact"], "Organizing / planning": ["Operations"] } },
+                { id: 4, text: { en: "Name three things you do easily that others find difficult.", hi: "ऐसी तीन चीज़ें बताइए जो आप आसानी से कर लेते हैं लेकिन दूसरों को कठिन लगती हैं।", gu: "ત્રણ બાબતો જણાવો જે તમે સરળતાથી કરો છો પરંતુ બીજા માટે મુશ્કેલ છે।" }, tooltip: { en: "This highlights your unique strengths and 'superpowers' that you might take for granted.", hi: "यह आपकी अनूठी शक्तियों और 'सुपरपावर्स' पर प्रकाश डालता है जिन्हें आप शायद सामान्य मानते हैं।", gu: "આ તમારી અનન્ય શક્તિઓ અને 'સુપરપાવર્સ' પર પ્રકાશ પાડે છે જેને તમે કદાચ સામાન્ય માની શકો છો." }, options: { en: ["Explaining topics clearly", "Managing multiple tasks", "Creative expression (art/writing)", "Social skills / networking"], hi: ["विषयों को स्पष्ट रूप से समझाना", "कई कार्यों का प्रबंधन करना", "रचनाત્મક अभिव्यक्ति (कला/लेखन)", "सामाजिक कौशल / नेटવર્કિંગ"], gu: ["વિષયોને સ્પષ્ટ રીતે સમજાવવા", "એક સાથે અનેક કાર્યોનું સંચાલન કરવું", "સર્જનાત્મક અભિવ્યક્તિ (કલા/લેખન)", "સામાજિક કૌશલ્ય / નેટવર્કિંગ"] }, tags: { "Explaining topics clearly": ["Education"], "Managing multiple tasks": ["Operations"], "Creative expression (art/writing)": ["Creative", "Content"], "Social skills / networking": ["Business"] } },
+                { id: 5, text: { en: "What compliments or praise do you often receive?", hi: "आपको अक्सर किस तरह की तारीफ़ें मिलती हैं?", gu: "તમને ઘણીવાર કઈ પ્રકારની વખણ મળે છે?" }, tooltip: { en: "This shows how the world recognizes your talents, even if you don't see them yourself.", hi: "यह दिखाता है कि दुनिया आपकी प्रतिभाओं को कैसे पहचानती है, भले ही आप उन्हें खुद न देखें।", gu: "આ બતાવે છે કે દુનિયા તમારી પ્રતિભાઓને કેવી રીતે ઓળખે છે, ભલે તમે તેમને જાતે ન જુઓ." }, options: { en: ["“You explain things well”", "“You’re creative”", "“You’re dependable / organized”", "“You’re kind / supportive”"], hi: ["“आप चीजों को अच्छी तरह समझाते हैं”", "“आप रचनात्मक हैं”", "“आप भरोसेमंद / संगठित हैं”", "“आप दयालु / सहयोगी हैं”"], gu: ["“તમે વસ્તુઓ સારી રીતે સમજાવો છો”", "“તમે સર્જનાત્મક છો”", "“તમે ભરોસાપાત્ર / સંગઠિત છો”", "“તમે દયાળુ / સહાયક છો”"] }, tags: { "“You explain things well”": ["Education"], "“You’re creative”": ["Creative"], "“You’re dependable / organized”": ["Operations"], "“You’re kind / supportive”": ["Social Impact"] } },
+                { id: 6, text: { en: "What breaks your heart about the world, and what would you change?", hi: "दुनिया की कौन-सी बात आपको दुख देती है, और आप क्या बदलना चाहेंगे?", gu: "દુનિયાની કઈ બાબત તમને દુઃખી કરે છે અને તમે શું બદલાવ લાવશો?" }, tooltip: { en: "This connects your work to a deeper sense of purpose and the mission you feel drawn to.", hi: "यह आपके काम को उद्देश्य की गहरी भावना और उस मिशन से जोड़ता है जिसकी ओर आप आकर्षित महसूस करते हैं।", gu: "આ તમારા કાર્યને હેતુની ઊંડી ભાવના અને તે મિશન સાથે જોડે છે જેના તરફ તમે આકર્ષિત અનુભવો છો." }, options: { en: ["Poverty / inequality", "Lack of education", "Environmental issues", "Loneliness / mental health"], hi: ["गरीबी / असमानता", "शिक्षा की कमी", "पर्यावरणीय मुद्दे", "अकेलापन / मानसिक स्वास्थ्य"], gu: ["ગરીબી / અસમાનતા", "શિક્ષણનો અભાવ", "પર્યાવરણીય સમસ્યાઓ", "એકલતા / માનસિક સ્વાસ્થ્ય"] }, tags: { "Poverty / inequality": ["Social Impact"], "Lack of education": ["Social Impact", "Education"], "Environmental issues": ["Social Impact"], "Loneliness / mental health": ["Social Impact"] } },
+                { id: 7, text: { en: "If money and time were unlimited, how would you spend your weekdays?", hi: "अगर पैसे और समय की कोई चिंता न हो, तो आप सप्ताह के दिन कैसे बिताएँगे?", gu: "જો પૈસા અને સમયની કોઈ ચિંતા ન હોય તો તમે સપ્તાહના દિવસો કેવી રીતે પસાર કરશો?" }, tooltip: { en: "This uncovers what you would do if fear and obligation were removed, revealing your true desires.", hi: "यह उजागर करता है कि यदि भय और दायित्व हटा दिए जाएं तो आप क्या करेंगे, आपकी सच्ची इच्छाओं को प्रकट करते हुए।", gu: "આ ઉજાગર કરે છે કે જો ભય અને જવાબદારી દૂર કરવામાં આવે તો તમે શું કરશો, તમારી સાચી ઇચ્છાઓને પ્રગટ કરતાં." }, options: { en: ["Traveling / exploring", "Creating art / content", "Learning & teaching", "Running a project / business"], hi: ["यात्रा / खोज", "कला / सामग्री बनाना", "सीखना और सिखाना", "एक परियोजना / व्यवसाय चलाना"], gu: ["પ્રવાસ / શોધખોળ", "કલા / સામગ્રી બનાવવી", "શીખવું અને શીખવવું", "એક પ્રોજેક્ટ / વ્યવસાય ચલાવવો"] }, tags: { "Creating art / content": ["Creative", "Content"], "Learning & teaching": ["Education", "Research"], "Running a project / business": ["Business", "Operations"] } },
+                { id: 8, text: { en: "What skills or subjects do you learn quickly without formal study?", hi: "कौन-सी स्किल्स या विषय आप बिना पढ़े जल्दी सीख जाते हैं?", gu: "કયા વિષયો અથવા કૌશલ્યો તમે ઝડપથી શીખી જાઓ છો વિના અભ્યાસ?" }, tooltip: { en: "This points to your natural aptitude and areas where you can excel rapidly.", hi: "यह आपकी स्वाभाविक योग्यता और उन क्षेत्रों की ओर इशारा करता है जहाँ आप तेजी से उत्कृष्टता प्राप्त कर सकते हैं।", gu: "આ તમારી સ્વાભાવિક યોગ્યતા અને તે ક્ષેત્રો તરફ નિર્દેશ કરે છે જ્યાં તમે ઝડપથી શ્રેષ્ઠતા મેળવી શકો છો." }, options: { en: ["Technology / coding", "Languages / communication", "Creative arts / design", "Leadership / organization"], hi: ["प्रौद्योगिकी / कोडिंग", "भाषाएं / संचार", "रचनात्मक कला / डिजाइन", "नेतृत्व / संगठन"], gu: ["ટેકનોલોજી / કોડિંગ", "ભાષાઓ / સંચાર", "સર્જનાત્મક કલા / ડિઝાઇન", "નેતૃત્વ / સંગઠન"] }, tags: { "Technology / coding": ["Tech"], "Languages / communication": ["Content"], "Creative arts / design": ["Creative"], "Leadership / organization": ["Business", "Operations"] } },
+                { id: 9, text: { en: "What hobby or project do you keep returning to again and again? Why?", hi: "कौन-सा शौक या प्रोजेक्ट है जिसमें आप बार-बार लौटते हैं? क्यों?", gu: "કયો શોખ અથવા પ્રોજેક્ટ છે જે તરફ તમે વારંવાર પાછા ફરો છો? કેમ?" }, tooltip: { en: "This identifies your enduring interests, separate from trends or external pressures.", hi: "यह आपकी स्थायी रुचियों की पहचान करता है, जो प्रवृत्तियों या बाहरी दबावों से अलग हैं।", gu: "આ તમારી કાયમી રુચિઓને ઓળખે છે, જે વલણો અથવા બાહ્ય દબાણોથી અલગ છે." }, options: { en: ["Writing / drawing", "Sports / fitness", "Reading / research", "Volunteering / helping others"], hi: ["लिखना / चित्रकारी", "खेल / फिटनेस", "पढ़ना / शोध", "स्वयंसेवा / दूसरों की मदद करना"], gu: ["લેખન / ચિત્રકામ", "રમતગમત / ફિટનેસ", "વાંચન / સંશોધન", "સ્વયંસેવા / અન્યને મદદ કરવી"] }, tags: { "Writing / drawing": ["Content", "Creative"], "Reading / research": ["Research"], "Volunteering / helping others": ["Social Impact"] } },
+                { id: 10, text: { en: "Imagine your life 10 years from now — what are you doing and who are you helping?", hi: "10 साल बाद आप अपनी ज़िन्दगी कैसी देखते हैं? आप क्या करेंगे और किसकी मदद करेंगे?", gu: "10 વર્ષ પછીનું તમારું જીવન કવું હશે? તમે શું કરી રહ્યા હશો અને કોની મદદ કરી રહ્યા હશો?" }, tooltip: { en: "This clarifies your long-term vision and the impact you want to make on the world.", hi: "यह आपकी दीर्घकालिक दृष्टि और दुनिया पर आपके प्रभाव को स्पष्ट करता है।", gu: "આ તમારી લાંબા ગાળાની દ્રષ્ટિ અને વિશ્વ પર તમે જે પ્રભાવ પાડવા માંગો છો તેને સ્પષ્ટ કરે છે." }, options: { en: ["Running my own startup", "Teaching / mentoring", "Creating content / art", "Leading in a professional career"], hi: ["अपना खुद का स्टार्टअप चलाना", "शिक्षण / सलाह देना", "सामग्री / कला बनाना", "एक पेशेवर करियर में नेतृत्व करना"], gu: ["મારું પોતાનું સ્ટાર્ટઅપ ચલાવવું", "શિક્ષણ / માર્ગદર્શન", "સામગ્રી / કલા બનાવવી", "એક વ્યાવસાયિક કારકિર્દીમાં નેતૃત્વ કરવું"] }, tags: { "Running my own startup": ["Business"], "Teaching / mentoring": ["Education"], "Creating content / art": ["Creative", "Content"], "Leading in a professional career": ["Business", "Operations"] } },
+                { id: 11, text: { en: "If you had to teach one thing for the rest of your life, what would it be?", hi: "अगर आपको जीवनभर केवल एक चीज़ सिखानी हो, तो वह क्या होगी?", gu: "જો તમને જીવનભર માત્ર એક વસ્તુ શીખવવી હોય તો એ શું હશે?" }, tooltip: { en: "This pinpoints the knowledge you value most and feel compelled to share with others.", hi: "यह उस ज्ञान को इंगित करता है जिसे आप सबसे अधिक महत्व देते हैं और दूसरों के साथ साझा करने के लिए मजबूर महसूस करते हैं।", gu: "આ તે જ્ઞાનને નિર્દેશ કરે છે જેને તમે સૌથી વધુ મહત્વ આપો છો અને અન્ય લોકો સાથે વહેંચવા માટે મજબૂર અનુભવો છો." }, options: { en: ["Academic subject", "Life skills (confidence, communication)", "Creative skills", "Technical / professional skill"], hi: ["शैक्षणिक विषय", "जीवन कौशल (आत्मविश्वास, संचार)", "रचनात्मक कौशल", "तकनीकी / पेशेवर कौशल"], gu: ["શૈક્ષણિક વિષય", "જીવન કૌશલ્ય (આત્મવિશ્વાસ, સંચાર)", "સર્જનાત્મક કૌશલ્ય", "તકનીકી / વ્યાવસાયિક કૌશલ્ય"] }, tags: { "Academic subject": ["Education", "Research"], "Life skills (confidence, communication)": ["Education", "Social Impact"], "Creative skills": ["Creative", "Education"], "Technical / professional skill": ["Tech", "Education"] } },
+                { id: 12, text: { en: "What daily activity makes you lose track of time and feel energized?", hi: "कौन-सा रोज़मर्रा का काम आपको ऊर्जा देता है और समय का ध्यान नहीं रखने देता?", gu: "કયું દૈનિક કાર્ય તમને સમયનું ભાન ગુમાવી દે છે અને ઊર્જાવાન બનાવે છે?" }, tooltip: { en: "This shows what activities refuel you, indicating sustainable and energizing career paths.", hi: "यह दिखाता है कि कौन सी गतिविधियाँ आपको फिर से ऊर्जावान बनाती हैं, जो स्थायी और ऊर्जावान करियर पथों का संकेत देती हैं।", gu: "આ બતાવે છે કે કઈ પ્રવૃત્તિઓ તમને ફરીથી ઉર્જાવાન બનાવે છે, જે ટકાઉ અને ઉર્જાવાન કારકિર્દી પથનો સંકેત આપે છે." }, options: { en: ["Talking / connecting with people", "Creating something", "Solving problems / puzzles", "Physical activity"], hi: ["लोगों से बात करना / जुड़ना", "कुछ बनाना", "समस्याओं / पहेलियों को हल करना", "शारीरिक गतिविधि"], gu: ["લોકો સાથે વાતચીત / જોડાણ", "કંઈક બનાવવું", "સમસ્યાઓ / કોયડાઓ ઉકેલવા", "શારીરિક પ્રવૃત્તિ"] }, tags: { "Talking / connecting with people": ["Social Impact", "Business"], "Creating something": ["Creative", "Tech", "Content"], "Solving problems / puzzles": ["Tech", "Research"] } },
+                { id: 13, text: { en: "What failure taught you the most about yourself?", hi: "किस असफलता से आपने अपने बारे में सबसे अधिक सीखा?", gu: "કઈ નિષ્ફળતામાંથી તમે તમારા વિશે સૌથી વધુ શીખ્યા?" }, tooltip: { en: "This reveals your resilience, core values, and capacity for growth in the face of challenges.", hi: "यह चुनौतियों के सामने आपकी लचीलापन, मूल मूल्यों और विकास की क्षमता को प्रकट करता है।", gu: "આ પડકારોનો સામનો કરવા માટે તમારી સ્થિતિસ્થાપકતા, મૂળભૂત મૂલ્યો અને વિકાસની ક્ષમતાને પ્રગટ કરે છે." }, options: { en: ["Built resilience", "Learned teamwork", "Became adaptable / creative", "Discovered true values"], hi: ["लचीलापन बनाया", "टीम वर्क सीखा", "अनुकूलनीय / रचनात्मक बने", "सच्चे मूल्यों की खोज की"], gu: ["સ્થિતિસ્થાપકતા કેળવી", "ટીમવર્ક શીખ્યા", "અનુકૂલનશીલ / સર્જનાત્મક બન્યા", "સાચા મૂલ્યો શોધ્યા"] }, tags: {} },
+                { id: 14, text: { en: "Which values must your future work include (pick any)?", hi: "आपके भविष्य के काम में कौन-सी वैल्यू ज़रूरी है (चुनें)?", gu: "તમારા ભાવિ કામમાં કયા મૂલ્યો જરૂરી છે (પસંદ કરો)?" }, tooltip: { en: "This defines the essential conditions you need in a work environment to feel fulfilled and motivated.", hi: "यह उन आवश्यक शर्तों को परिभाषित करता है जिनकी आपको कार्य वातावरण में पूर्ण और प्रेरित महसूस करने के लिए आवश्यकता होती है।", gu: "આ તે આવશ્યક શરતોને વ્યાખ્યાયિત કરે છે જેની તમને કાર્ય વાતાવરણમાં પરિપૂર્ણ અને પ્રેરિત અનુભવવા માટે જરૂર છે." }, options: { en: ["Freedom / independence", "Security / stability", "Creativity / innovation", "Impact / contribution"], hi: ["स्वतंत्रता / आत्मनिर्भरता", "सुरक्षा / स्थिरता", "रचनात्मकता / नवीनता", "प्रभाव / योगदान"], gu: ["સ્વतंत्रતા / આત્મનિર્ભરતા", "સુરક્ષા / સ્થિરતા", "સર્જનાત્મકતા / નવીનતા", "અસર / યોગદાન"] }, tags: { "Freedom / independence": ["Business"], "Creativity / innovation": ["Creative", "Tech"], "Impact / contribution": ["Social Impact"] } },
+                { id: 15, text: { en: "Pick three words that describe meaningful work for you.", hi: "ऐसे तीन शब्द चुनें जो आपके लिए अर्थपूर्ण काम को दर्शाएँ।", gu: "એવા ત્રણ શબ્દો પસંદ કરો જે તમારા માટે અર્થપૂર્ણ કાર્ય દર્શાવે છે।" }, tooltip: { en: "This distills your core definition of what makes a career satisfying and worthwhile.", hi: "यह आपकी मूल परिभाषा को संक्षिप्त करता है कि एक करियर को संतोषजनक और सार्थक क्या बनाता है।", gu: "આ તમારી મૂળભૂત વ્યાખ્યાને સંક્ષિપ્ત કરે છે કે કારકિર્દીને સંતોષકારક અને સાર્થક શું બનાવે છે." }, options: { en: ["Creative", "Secure", "Impactful", "Challenging"], hi: ["रचनात्मक", "सुरक्षित", "प्रभावशाली", "चुनौतीपूर्ण"], gu: ["સર્જનાત્મક", "સુરક્ષિત", "અસરકારક", "પડકારરૂપ"] }, tags: { "Creative": ["Creative"], "Impactful": ["Social Impact"], "Challenging": ["Tech", "Research", "Business"] } },
+                { id: 16, text: { en: "Which tasks feel rewarding even when they are hard?", hi: "कौन-से कार्य कठिन होने के बावजूद आपको संतुष्टि देते हैं?", gu: "કયા કામો તમને મુશ્કેલ હોવાને છતાં સંતોષ આપે છે?" }, tooltip: { en: "This identifies the type of challenges you are intrinsically motivated to overcome.", hi: "यह उन चुनौतियों के प्रकार की पहचान करता है जिन्हें आप आंतरिक रूप से दूर करने के लिए प्रेरित होते हैं।", gu: "આ તે પ્રકારના પડકારોને ઓળખે છે જેમને તમે આંતરિક રીતે દૂર કરવા માટે પ્રેરિત થાઓ છો." }, options: { en: ["Learning tough topics", "Leading a team / organizing", "Creating a major project", "Helping someone personally"], hi: ["कठिन विषयों को सीखना", "एक टीम का नेतृत्व / आयोजन करना", "एक बड़ी परियोजना बनाना", "किसी की व्यक्तिगत रूप से मदद करना"], gu: ["મુશ્કેલ વિષયો શીખવા", "એક ટીમનું નેતૃત્વ / આયોજન કરવું", "એક મોટો પ્રોજેક્ટ બનાવવો", "કોઈને વ્યક્તિગત રીતે મદદ કરવી"] }, tags: { "Learning tough topics": ["Research", "Education"], "Leading a team / organizing": ["Operations", "Business"], "Creating a major project": ["Creative", "Tech", "Operations"], "Helping someone personally": ["Social Impact"] } },
+                { id: 17, text: { en: "Who do you admire most and why? Which traits of theirs do you want to adopt?", hi: "आप किसे सबसे अधिक आदर करते हैं और क्यों? उनकी कौन-सी विशेषताएँ आप अपनाना चाहते हैं?", gu: "તમે કોને સૌથી વધુ માન આપો છો અને કેમ? તેમની કઈ વિશેષતાઓ તમે અપનાવવા માંગો છો?" }, tooltip: { en: "This uncovers the qualities and paths you aspire to, providing a role model for your own journey.", hi: "यह उन गुणों और पथों को उजागर करता है जिनकी आप आकांक्षा करते हैं, जो आपकी अपनी यात्रा के लिए एक रोल मॉडल प्रदान करते हैं।", gu: "આ તે ગુણો અને પથોને ઉજાગર કરે છે જેની તમે આકાંક્ષા રાખો છો, જે તમારી પોતાની યાત્રા માટે એક રોલ મોડેલ પ્રદાન કરે છે." }, options: { en: ["Teachers / mentors", "Entrepreneurs / innovators", "Artists / creators", "Social leaders / activists"], hi: ["शिक्षक / सलाहकार", "उद्यमी / प्रर्वतक", "कलाकार / निर्माता", "सामाजिक नेता / कार्यकर्ता"], gu: ["શિક્ષકો / માર્ગદશકો", "ઉદ્યોગસાહસિકો / સંશોધકો", "કલાકારો / સર્જકો", "સામાજિક નેતાઓ / કાર્યકરો"] }, tags: { "Teachers / mentors": ["Education"], "Entrepreneurs / innovators": ["Business", "Tech"], "Artists / creators": ["Creative", "Content"], "Social leaders / activists": ["Social Impact"] } },
+                { id: 18, text: { en: "What small step could you start this week toward a meaningful path?", hi: "इस हफ़ते कौन-सा छोटा कदम उठा सकते हैं जो आपको अर्थपूर्ण दिशा में ले जाए?", gu: "આ અઠવાડિયે કયો નાનો પગલું લઈ શકો છો જે તમને અર્થપૂર્ણ દિશામાં લઈને જશે?" }, tooltip: { en: "This moves you from thinking to doing, helping you test your interest in a practical, low-risk way.", hi: "यह आपको सोचने से करने की ओर ले जाता है, जिससे आपको अपनी रुचि का व्यावहारिक, कम जोखिम वाले तरीके से परीक्षण करने में मदद मिलती है।", gu: "આ તમને વિચારવાથી કરવા તરફ લઈ જાય છે, જે તમને તમારી રુચિનું વ્યવહારિક, ઓછા જોખમવાળા રીતે પરીક્ષણ કરવામાં મદદ કરે છે." }, options: { en: ["Start journaling", "Learn a small skill online", "Volunteer / help someone", "Build a 1-day test project"], hi: ["जर्नलिंग शुरू करें", "ऑनलाइन एक छोटा कौशल सीखें", "स्वयंसेवा / किसी की मदद करें", "एक 1-दिवसीय परीक्षण परियोजना बनाएं"], gu: ["જર્નલિંગ શરૂ કરો", "ઓનલાઈન એક નાનું કૌશલ્ય શીખો", "સ્વયંસેવા / કોઈને મદદ કરો", "એક 1-દિવસીય ટેસ્ટ પ્રોજેક્ટ બનાવો"] }, tags: { "Learn a small skill online": ["Tech", "Research"], "Volunteer / help someone": ["Social Impact"], "Build a 1-day test project": ["Tech", "Business", "Creative"] } },
+                { id: 19, text: { en: "If people paid you for one unique thing you offer, what would it be?", hi: "लोग आपको किस अनोखी चीज़ के लिए पैसे देंगे?", gu: "લોકો તમને કઈ અનોખી બાબત માટે પૈસા આપશે?" }, tooltip: { en: "This connects your unique skills to real-world market value and what others find valuable in you.", hi: "यह आपके अनूठे कौशल को वास्तविक दुनिया के बाजार मूल्य से जोड़ता है और जो दूसरे आप में मूल्यवान पाते हैं।", gu: "આ તમારા અનન્ય કૌશલ્યોને વાસ્તવિક દુનિયાના બજાર મૂલ્ય સાથે જોડે છે અને જે અન્ય લોકો તમારામાં મૂલ્યવાન માને છે." }, options: { en: ["Teaching / tutoring", "Creative work / art", "Technical / analytical tasks", "Organizing / leadership"], hi: ["शिक्षण / ट्यूटरिंग", "रचनात्मक कार्य / कला", "तकनीकी / विश्लेषणात्मक कार्य", "आयोजन / नेतृत्व"], gu: ["શિક્ષણ / ટ્યુટરિંગ", "સર્જનાત્મક કાર્ય / કલા", "તકનીકી / વિશ્લેષણાત્મક કાર્યો", "આયોજન / નેતૃત્વ"] }, tags: { "Teaching / tutoring": ["Education"], "Creative work / art": ["Creative"], "Technical / analytical tasks": ["Tech", "Research"], "Organizing / leadership": ["Operations", "Business"] } },
+                { id: 20, text: { en: "What secret dream or longing have you not shared with others?", hi: "ऐसी कौन-सी गुप्त चाहत है जिसे आपने दूसरों से नहीं साझा किया है?", gu: "એવી કઈ ગુપ્ત ઈચ્છા છે જે તમે બીજાઓને નથી કહી?" }, tooltip: { en: "This brings your deepest, unshared ambitions to the surface, where they can become real goals.", hi: "यह आपकी सबसे गहरी, साझा न की गई महत्वाकांक्षाओं को सतह पर लाता है, जहाँ वे वास्तविक लक्ष्य बन सकती हैं।", gu: "આ તમારી સૌથી ઊંડી, વહેંચાયેલી ન હોય તેવી મહત્વાકાંક્ષાઓને સપાટી પર લાવે છે, જ્યાં તે વાસ્તવિક લક્ષ્યો બની શકે છે." }, options: { en: ["Be a teacher/mentor", "Be an artist / creator", "Start a business", "Make a social impact"], hi: ["एक शिक्षक/सलाहकार बनना", "एक कलाकार/निर्माता बनना", "एक व्यवसाय शुरू करना", "एक सामाजिक प्रभाव डालना"], gu: ["શિક્ષક/માર્ગદર્શક બનવું", "કલાકાર/સર્જક બનવું", "વ્યવસાય શરૂ કરવો", "સામાજિક પ્રભાવ પાડવો"] }, tags: { "Be a teacher/mentor": ["Education"], "Be an artist / creator": ["Creative", "Content"], "Start a business": ["Business"], "Make a social impact": ["Social Impact"] } },
+            ];
+
+            const answers = ref(questions.map(() => ({ selected: [], otherText: '' })));
+            const results = ref({
+                niches: [],
+                topNiche: { name: '', description: '', qualities: [], careerPaths: [], firstSteps: [] },
+                confidence: { level: '', reason: '' }
+            });
+
+            // Computed Properties
+            const currentQuestion = computed(() => questions[currentQuestionIndex.value]);
+            const progressPercentage = computed(() => ((currentQuestionIndex.value + 1) / questions.length) * 100);
+            
+            const confidenceColor = computed(() => {
+                const level = results.value.confidence.level;
+                if (level.toLowerCase().includes('high')) return 'bg-green-100 text-green-800';
+                if (level.toLowerCase().includes('medium')) return 'bg-yellow-100 text-yellow-800';
+                return 'bg-red-100 text-red-800';
+            });
+
+            // Methods
+            const setLanguage = (lang) => {
+                language.value = lang;
+                copyButtonText.value = translations[lang].copyInsights;
+            };
+
+            const toggleTooltip = (id) => {
+                if (activeTooltipId.value === id) {
+                    activeTooltipId.value = null;
+                } else {
+                    activeTooltipId.value = id;
+                }
+            };
+
+            const startQuiz = async () => {
+                screen.value = 'question';
+                if (db && counterRef) {
+                    try {
+                        await runTransaction(db, async (transaction) => {
+                            const counterDoc = await transaction.get(counterRef);
+                            if (!counterDoc.exists()) {
+                                transaction.set(counterRef, { count: 1, createdAt: serverTimestamp() });
+                            } else {
+                                const newCount = (counterDoc.data().count || 0) + 1;
+                                transaction.update(counterRef, { count: newCount });
+                            }
+                        });
+                    } catch (e) {
+                        console.error("Transaction failed: ", e);
+                    }
+                }
+            };
+            
+            const nextQuestion = () => {
+                if (currentQuestionIndex.value < questions.length - 1) {
+                    currentQuestionIndex.value++;
+                    activeTooltipId.value = null; // Hide tooltip on next question
+                }
+            };
+            
+            const prevQuestion = () => {
+                if (currentQuestionIndex.value > 0) {
+                    currentQuestionIndex.value--;
+                    activeTooltipId.value = null; // Hide tooltip on prev question
+                }
+            };
+
+            const finishQuiz = () => {
+                calculateResults();
+                screen.value = 'results';
+            };
+            
+            const getGeminiAnalysis = async () => {
+                isGeminiLoading.value = true;
+                geminiAnalysis.value = null;
+                geminiError.value = null;
+
+                const systemPrompt = "You are a deep life coach, career strategist, and psychologist combined. Your job is to guide a user by synthesizing their answers to deep questions. Synthesize their answers into clear insights about their hidden talents, potential niches, and concrete career/life paths they can pursue. Frame your response in an encouraging, insightful, and clear way. Focus on connecting the dots between their different answers to reveal a deeper truth about their personality and potential. Provide a personal narrative, a list of hidden talents, and a creative first project idea. Respond in JSON format according to the provided schema.";
+
+                let userAnswers = "Here are my answers:\n";
+                answers.value.forEach((answer, index) => {
+                    const q = questions[index];
+                    userAnswers += `\nQuestion: "${q.text.en}"\n`;
+                    if (answer.selected.length > 0) {
+                        userAnswers += `- My selected options: ${answer.selected.join(', ')}\n`;
+                    }
+                    if (answer.otherText.trim()) {
+                        userAnswers += `- My written thoughts: ${answer.otherText.trim()}\n`;
+                    }
+                });
+                
+                userAnswers += `\nMy top suggested niche from the initial analysis was: ${results.value.topNiche.name}. Please focus your insights around this niche, but also bring in other patterns you notice.`
+
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                const payload = {
+                  contents: [{ parts: [{ text: userAnswers }] }],
+                  systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                  },
+                  generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                      type: "OBJECT",
+                      properties: {
+                        "personalNarrative": { "type": "STRING", "description": "A 2-3 paragraph encouraging narrative that connects the user's answers into a cohesive story about their potential." },
+                        "hiddenTalents": { "type": "ARRAY", "items": { "type": "STRING" }, "description": "A list of 3-4 hidden talents or strengths inferred from their answers, with a brief explanation for each." },
+                        "creativeFirstProject": {
+                          "type": "OBJECT",
+                          "properties": {
+                            "title": { "type": "STRING", "description": "A catchy title for a small, creative first project." },
+                            "description": { "type": "STRING", "description": "A 2-3 sentence description of the project, explaining how it connects to their niche and talents." }
+                          }
+                        }
+                      }
+                    }
+                  }
+                };
+                
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`API call failed with status: ${response.status} - ${errorData.error.message}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts[0].text) {
+                        const jsonText = result.candidates[0].content.parts[0].text;
+                        geminiAnalysis.value = JSON.parse(jsonText);
+                    } else {
+                       throw new Error("Unexpected response structure from the API.");
+                    }
+                } catch (error) {
+                    console.error("Gemini API Error:", error);
+                    geminiError.value = "Sorry, the AI analysis failed. This can happen due to high demand. Please try again in a few moments.";
+                } finally {
+                    isGeminiLoading.value = false;
+                }
+            };
+
+            const calculateResults = () => {
+                const tagCounts = {};
+                const nicheDetails = {
+                    "Education & Coaching": { name: {en: "Education & Coaching", hi: "शिक्षा और कोचिंग", gu: "શિક્ષણ અને કોચિંગ"}, signals: [], description: { en: "This field is for those passionate about helping others learn and grow. It involves designing learning experiences, mentoring, and sharing knowledge in corporate, academic, or personal settings.", hi: "यह क्षेत्र उन लोगों के लिए है जो दूसरों को सीखने और बढ़ने में मदद करने के शौकीन हैं। इसमें कॉर्पोरेट, शैक्षणिक या व्यक्तिगत सेटिंग्स में सीखने के अनुभव डिजाइन करना, सलाह देना और ज्ञान साझा करना शामिल है।", gu: "આ ક્ષેત્ર તે લોકો માટે છે જેઓ અન્યને શીખવા અને વિકસાવવામાં મદદ કરવા માટે ઉત્સાહી છે. તેમાં કોર્પોરેટ, શૈક્ષણિક અથવા વ્યક્તિગત સેટિંગ્સમાં શીખવાના અનુભવો ડિઝાઇન કરવા, માર્ગદર્શન આપવું અને જ્ઞાન વહેંચવું શામેલ છે." }, qualities: { en: ["Empathetic & Patient", "Clear Communicator", "Naturally Encouraging", "Loves Simplifying Complexity"], hi: ["सहानुभूतिशील और धैर्यवान", "स्पष्ट संचारक", "स्वाभाविक रूप से प्रोत्साहित करने वाला", "जटिलता को सरल बनाना पसंद है"], gu: ["સહાનુભૂતિશીલ અને ધીરજવાન", "સ્પષ્ટ સંચારક", "સ્વાભાવિક રીતે પ્રોત્સાહિત કરનાર", "જટિલતાને સરળ બનાવવાનું પસંદ કરે છે"] }, careerPaths: { en: ["Corporate Trainer", "Instructional Designer", "Online Course Creator", "Personal Coach", "Teacher/Professor"], hi: ["कॉर्पोरेट ट्रेनर", "इंस्ट्रक्शनल डिजाइनर", "ऑनलाइन कोर्स निर्माता", "व्यक्तिगत कोच", "शिक्षक/प्रोफेसर"], gu: ["કોર્પોરેટ ટ્રેનર", "ઇન્સ્ટ્રક્શનલ ડિઝાઇનર", "ઓનલાઈન કોર્સ સર્જક", "પર્સનલ કોચ", "શિક્ષક/પ્રોફેસર"] }, firstSteps: { en: ["Create a 5-minute 'how-to' video on a topic you know well and share it with a friend.", "Offer to mentor a junior student or colleague for one week.", "Write a detailed blog post explaining a complex subject you're passionate about."], hi: ["आप जिस विषय को अच्छी तरह जानते हैं, उस पर 5 मिनट का 'कैसे करें' वीडियो बनाएं और उसे किसी दोस्त के साथ साझा करें।", "एक सप्ताह के लिए किसी जूनियर छात्र या सहकर्मी को सलाह देने की पेशकश करें।", "जिस जटिल विषय में आपकी रुचि हो, उस पर एक विस्तृत ब्लॉग पोस्ट लिखें।"], gu: ["તમે સારી રીતે જાણતા હોય તેવા વિષય પર 5-મિનિટનો 'કેવી રીતે' વિડિઓ બનાવો અને તેને મિત્ર સાથે શેર કરો.", "એક અઠવાડિયા માટે જુનિયર વિદ્યાર્થી અથવા સહકર્મીને માર્ગદર્શન આપવાની ઓફર કરો.", "તમને જે જટિલ વિષયમાં રસ હોય તેના પર વિગતવાર બ્લોગ પોસ્ટ લખો."] } },
+                    "Creative Arts & Design": { name: {en: "Creative Arts & Design", hi: "रचनात्मक कला और डिजाइन", gu: "સર્જનાત્મક કલા અને ડિઝાઇન"}, signals: [], description: { en: "This field is for visual thinkers who enjoy bringing ideas to life. It combines artistry with technology to create compelling graphics, user interfaces, and other visual media.", hi: "यह क्षेत्र उन दृश्य विचारकों के लिए है जो विचारों को जीवन में लाने का आनंद लेते हैं। यह सम्मोहक ग्राफिक्स, यूजर इंटरफेस और अन्य दृश्य मीडिया बनाने के लिए कलात्मकता को प्रौद्योगिकी के साथ जोड़ता है।", gu: "આ ક્ષેત્ર એવા દ્રશ્ય વિચારકો માટે છે જેઓ વિચારોને જીવંત કરવામાં આનંદ માણે છે. તે આકર્ષક ગ્રાફિક્સ, વપરાશકર્તા ઇન્ટરફેસ અને અન્ય વિઝ્યુઅલ મીડિયા બનાવવા માટે કલાત્મકતાને ટેકનોલોજી સાથે જોડે છે." }, qualities: { en: ["Imaginative & Innovative", "Detail-Oriented", "Proficient with Creative Tools", "Resilient to Feedback"], hi: ["कल्पनाशील और अभिनव", "विस्तार-उन्मुख", "रचनात्मक उपकरणों के साथ कुशल", "प्रतिक्रिया के प्रति लचीला"], gu: ["કલ્પનાશીલ અને નવીન", "વિગત-લક્ષી", "સર્જનાત્મક સાધનો સાથે નિપુણ", "પ્રતિસાદ માટે સ્થિતિસ્થાપક"] }, careerPaths: { en: ["UI/UX Designer", "Graphic Designer", "Illustrator", "Art Director", "Motion Graphics Artist"], hi: ["यूआई/यूएक्स डिजाइनर", "ग्राफिक डिजाइनर", "इलस्ट्रेटर", "कला निर्देशक", "मोशन ग्राफिक्स कलाकार"], gu: ["UI/UX ડિઝાઇનર", "ગ્રાફિક ડિઝાઇનર", "ચિત્રકાર", "કલા નિર્દેશક", "મોશન ગ્રાફિક્સ આર્ટિસ્ટ"] }, firstSteps: { en: ["Build a mini-portfolio with your 3 best projects on a free site like Behance.", "Take a short online course on a specific design tool (e.g., Figma basics).", "Redesign a small part of your favorite app and document your choices."], hi: ["Behance जैसी मुफ्त साइट पर अपने 3 सर्वश्रेष्ठ प्रोजेक्ट्स के साथ एक मिनी-पोर्टफोलियो बनाएं।", "एक विशिष्ट डिजाइन टूल (जैसे, फिग्मा बेसिक्स) पर एक छोटा ऑनलाइन कोर्स करें।", "अपने पसंदीदा ऐप के एक छोटे से हिस्से को फिर से डिज़ाइन करें और अपनी पसंद का दस्तावेजीकरण करें।"], gu: ["Behance જેવી મફત સાઇટ પર તમારા 3 શ્રેષ્ઠ પ્રોજેક્ટ્સ સાથે એક મિની-પોર્ટફોલિયો બનાવો.", "ચોક્કસ ડિઝાઇન ટૂલ (દા.ત., Figma બેઝિક્સ) પર ટૂંકા ઓનલાઈન કોર્સ લો.", "તમારી મનપસંદ એપ્લિકેશનના નાના ભાગને ફરીથી ડિઝાઇન કરો અને તમારી પસંદગીઓનું દસ્તાવેજીકરણ કરો."] } },
+                    "Technology & Development": { name: {en: "Technology & Development", hi: "प्रौद्योगिकी और विकास", gu: "ટેકનોલોજી અને વિકાસ"}, signals: [], description: { en: "This is the world of building and problem-solving with code. It's for logical thinkers who enjoy creating software, analyzing data, and making systems work more efficiently.", hi: "यह कोड के साथ निर्माण और समस्या-समाधान की दुनिया है। यह उन तार्किक विचारकों के लिए है जो सॉफ्टवेयर बनाने, डेटा का विश्लेषण करने और सिस्टम को अधिक कुशलता से काम करने का आनंद लेते हैं।", gu: "આ કોડ સાથે નિર્માણ અને સમસ્યા-નિરાકરણની દુનિયા છે. તે તાર્કિક વિચારકો માટે છે જેઓ સોફ્ટવેર બનાવવા, ડેટાનું વિશ્લેષણ કરવા અને સિસ્ટમોને વધુ અસરકારક રીતે કામ કરાવવાનો આનંદ માણે છે." }, qualities: { en: ["Strong Problem-Solver", "Logical & Analytical", "Persistent & Patient with Bugs", "Curious about New Technologies"], hi: ["मजबूत समस्या-समाधानकर्ता", "तार्किक और विश्लेषणात्मक", "बग्स के साथ लगातार और धैर्यवान", "नई तकनीकों के बारे में जिज्ञासु"], gu: ["મજબૂત સમસ્યા-નિરાકરણકર્તા", "તાર્કિક અને વિશ્લેષણાત્મક", "બગ્સ સાથે સતત અને ધીરજવાન", "નવી તકનીકો વિશે જિજ્ઞાસુ"] }, careerPaths: { en: ["Software Engineer", "Data Scientist", "DevOps Engineer", "Product Manager", "Cybersecurity Analyst"], hi: ["सॉफ्टवेयर इंजीनियर", "डेटा साइंटिस्ट", "डेवऑप्स इंजीनियर", "प्रोडक्ट मैनेजर", "साइबर सिक्योरिटी एनालिस्ट"], gu: ["સોફ્ટવેર એન્જિનિયર", "ડેટા સાયન્ટિસ્ટ", "ડેવઓપ્સ એન્જિનિયર", "પ્રોડક્ટ મેનેજર", "સાયબર સિક્યુરિટી એનાલિસ્ટ"] }, firstSteps: { en: ["Complete a 'build a simple app' tutorial in a popular language like Python or JavaScript.", "Contribute one small fix to an open-source project on GitHub.", "Try to solve 3 beginner-level coding challenges on a site like LeetCode or HackerRank."], hi: ["पायथन या जावास्क्रिप्ट जैसी लोकप्रिय भाषा में 'एक सरल ऐप बनाएं' ट्यूटोरियल पूरा करें।", "गिटहब पर एक ओपन-सोर्स प्रोजेक्ट में एक छोटा सा सुधार योगदान करें।", "LeetCode या HackerRank जैसी साइट पर 3 शुरुआती-स्तर की कोडिंग चुनौतियों को हल करने का प्रयास करें।"], gu: ["પાયથોન અથવા જાવાસ્ક્રિપ્ટ જેવી લોકપ્રિય ભાષામાં 'એક સરળ એપ્લિકેશન બનાવો' ટ્યુટોરિયલ પૂર્ણ કરો.", "GitHub પર ઓપન-સોર્સ પ્રોજેક્ટમાં એક નાનો સુધારો ફાળો આપો.", "LeetCode અથવા HackerRank જેવી સાઇટ પર 3 પ્રારંભિક-સ્તરના કોડિંગ પડકારોને હલ કરવાનો પ્રયાસ કરો."] } },
+                    "Business & Entrepreneurship": { name: {en: "Business & Entrepreneurship", hi: "व्यापार और उद्यमिता", gu: "વ્યવસાય અને ઉદ્યોગસાહસિકતા"}, signals: [], description: { en: "For natural leaders and strategists, this path involves identifying market opportunities, building teams, and creating value. It's about vision, execution, and calculated risk-taking.", hi: "प्राकृतिक नेताओं और रणनीतिकारों के लिए, इस पथ में बाजार के अवसरों की पहचान करना, टीम बनाना और मूल्य बनाना शामिल है। यह दृष्टि, निष्पादन और परिकलित जोखिम लेने के बारे में है।", gu: "કુદરતી નેતાઓ અને વ્યૂહરચનાકારો માટે, આ માર્ગમાં બજારની તકો ઓળખવી, ટીમો બનાવવી અને મૂલ્ય બનાવવાનો સમાવેશ થાય છે. તે દ્રષ્ટિ, અમલીકરણ અને ગણતરીપૂર્વકના જોખમ લેવા વિશે છે." }, qualities: { en: ["Strategic Thinker", "Proactive & Goal-Oriented", "Resilient to Setbacks", "Effective Networker", "Decisive"], hi: ["रणनीतिक विचारक", "सक्रिय और लक्ष्य-उन्मुख", "असफलताओं के प्रति लचीला", "प्रभावी नेटਵर्कर", "निर्णायक"], gu: ["વ્યૂહાત્મક વિચારક", "સક્રિય અને ધ્યેય-લક્ષી", "આંચકો માટે સ્થિતિસ્થાપક", "અસરકારક નેટવર્કર", "નિર્ણાયક"] }, careerPaths: { en: ["Startup Founder", "Business Development Manager", "Venture Capital Analyst", "Management Consultant", "Product Owner"], hi: ["स्टार्टअप संस्थापक", "बिजनेस डेवलपमेंट मैनेजर", "वेंचर कैपिटल एनालिस्ट", "मैनेजमेंट कंसल्टेंट", "प्रोडक्ट ओनर"], gu: ["સ્ટાર્ટઅપ સ્થાપક", "બિઝનેસ ડેવલપમેન્ટ મેનેજર", "વેન્ચર કેપિટલ એનાલિસ્ટ", "મેનેજમેન્ટ કન્સલ્ટન્ટ", "પ્રોડક્ટ ઓનર"] }, firstSteps: { en: ["Write a one-page Business Model Canvas for a simple product idea.", "Conduct 3 short 'customer discovery' interviews to validate a problem you think exists.", "Create a simple landing page for a fictional product to gauge interest."], hi: ["एक साधारण उत्पाद विचार के लिए एक-पृष्ठ का बिजनेस मॉडल कैनवस लिखें।", "आपके विचार में मौजूद किसी समस्या को मान्य करने के लिए 3 छोटे 'ग्राहक खोज' साक्षात्कार आयोजित करें।", "रुचि का अनुमान लगाने के लिए एक काल्पनिक उत्पाद के लिए एक सरल लैंडिंग पृष्ठ बनाएं।"], gu: ["એક સરળ ઉત્પાદન વિચાર માટે એક-પૃષ્ઠનો બિઝનેસ મોડલ કેનવાસ લખો.", "તમને લાગે છે કે અસ્તિત્વમાં છે તેવી સમસ્યાને માન્ય કરવા માટે 3 ટૂંકા 'ગ્રાહક શોધ' ઇન્ટરવ્યુ યોજો.", "રસ માપવા માટે કાલ્પનિક ઉત્પાદન માટે એક સરળ લેન્ડિંગ પૃષ્ઠ બનાવો."] } },
+                    "Social Impact & Care": { name: {en: "Social Impact & Care", hi: "सामाजिक प्रभाव और देखभाल", gu: "સામાજિક પ્રભાવ અને સંભાળ"}, signals: [], description: { en: "This area is for individuals driven by a strong sense of purpose to help others and improve society. It requires empathy, advocacy, and a commitment to creating positive change.", hi: "यह क्षेत्र उन व्यक्तियों के लिए है जो दूसरों की मदद करने और समाज को बेहतर बनाने के उद्देश्य की एक मजबूत भावना से प्रेरित हैं। इसके लिए सहानुभूति, वकालत और सकारात्मक बदलाव लाने की प्रतिबद्धता की आवश्यकता है।", gu: "આ ક્ષેત્ર એવા વ્યક્તિઓ માટે છે જેઓ અન્યને મદદ કરવા અને સમાજને સુધારવાના મજબૂત હેતુની ભાવનાથી પ્રેરિત છે. તેને સહાનુભૂતિ, વકીલાત અને સકારાત્મક પરિવર્તન લાવવાની પ્રતિબદ્ધતાની જરૂર છે." }, qualities: { en: ["Highly Empathetic", "Mission-Driven", "Strong Ethical Compass", "Resilient & Patient"], hi: ["अत्यधिक सहानुभूतिपूर्ण", "मिशन-संचालित", "मजबूत नैतिक कम्पास", "लचीला और धैर्यवान"], gu: ["અત્યંત સહાનુભૂતિશીલ", "મિશન-સંચાલિત", "મજબૂત નૈતિક હોકાયંત્ર", "સ્થિતિસ્થાપક અને ધીરજવાન"] }, careerPaths: { en: ["Non-Profit Program Manager", "Public Policy Analyst", "Social Worker", "CSR Manager", "Grant Writer"], hi: ["गैर-लाभकारी कार्यक्रम प्रबंधक", "सार्वजनिक नीति विश्लेषक", "सामाजिक कार्यकर्ता", "सीएसआर प्रबंधक", "अनुदान लेखक"], gu: ["બિન-નફાકારક પ્રોગ્રામ મેનેજર", "જાહેર નીતિ વિશ્લેષક", "સામાજિક કાર્યકર", "સીએસઆર મેનેજર", "ગ્રાન્ટ લેખક"] }, firstSteps: { en: ["Research 3 non-profits aligned with your values and analyze their impact reports.", "Volunteer for a specific, skill-based task at a local organization.", "Write a one-page proposal for a small community improvement project."], hi: ["अपने मूल्यों के अनुरूप 3 गैर-लाभकारी संगठनों पर शोध करें और उनकी प्रभाव रिपोर्ट का विश्लेषण करें।", "एक स्थानीय संगठन में एक विशिष्ट, कौशल-आधारित कार्य के लिए स्वयंसेवा करें।", "एक छोटी सामुदायिक सुधार परियोजना के लिए एक-पृष्ठ का प्रस्ताव लिखें।"], gu: ["તમારા મૂલ્યો સાથે સંરેખિત 3 બિન-નફાકારક સંસ્થાઓ પર સંશોધન કરો અને તેમના પ્રભાવ અહેવાલોનું વિશ્લેષણ કરો.", "સ્થાનિક સંસ્થામાં ચોક્કસ, કૌશલ્ય-આધારિત કાર્ય માટે સ્વયંસેવક.", "એક નાની સામુદાયિક સુધારણા યોજના માટે એક-પૃષ્ઠનો પ્રસ્તાવ લખો."] } },
+                    "Content & Writing": { name: {en: "Content & Writing", hi: "सामग्री और लेखन", gu: "સામગ્રી અને લેખન"}, signals: [], description: { en: "For natural storytellers and communicators. This field involves crafting clear, compelling messages across various media, from marketing copy to technical documentation.", hi: "प्राकृतिक कहानीकारों और संचारकों के लिए। इस क्षेत्र में विभिन्न मीडिया में स्पष्ट, सम्मोहक संदेश तैयार करना शामिल है, मार्केटिंग कॉपी से लेकर तकनीकी दस्तावेज़ीकरण तक।", gu: "કુદરતી વાર્તાકારો અને સંચારકો માટે. આ ક્ષેત્રમાં માર્કેટિંગ કોપીથી લઈને તકનીકી દસ્તાવેજીકરણ સુધીના વિવિધ માધ્યમોમાં સ્પષ્ટ, આકર્ષક સંદેશા તૈયાર કરવાનો સમાવેશ થાય છે." }, qualities: { en: ["Excellent Written Communicator", "Curious & Inquisitive", "Disciplined & Deadline-Oriented", "Adaptable in Tone & Style"], hi: ["उत्कृष्ट लिखित संचारक", "जिज्ञासु और खोजी", "अनुशासित और समय-सीमा-उन्मुख", "टोन और शैली में अनुकूलनीय"], gu: ["ઉત્તમ લેખિત સંચારક", "જિજ્ઞાસુ અને જિજ્ઞાસુ", "શિસ્તબદ્ધ અને સમય-મર્યાદા-લક્ષી", "ટોન અને શૈલીમાં અનુકૂલનશીલ"] }, careerPaths: { en: ["Content Strategist", "Copywriter", "Technical Writer", "UX Writer", "Journalist"], hi: ["कंटेंट स्ट्रैटेजिस्ट", "कॉपीराइटर", "टेक्निकल राइटर", "यूएक्स राइटर", "पत्रकार"], gu: ["કન્ટેન્ટ સ્ટ્રેટેજિસ્ટ", "કોપીરાઈટર", "ટેકનિકલ રાઈટર", "યુએક્સ રાઈટર", "પત્રકાર"] }, firstSteps: { en: ["Start a professional blog or newsletter on a niche topic you're an expert in.", "Find a poorly written website and rewrite one page of its copy to be more effective.", "Create a one-week content calendar for a brand you admire."], hi: ["एक ऐसे आला विषय पर एक पेशेवर ब्लॉग या न्यूज़लेटर शुरू करें जिसमें आप विशेषज्ञ हों।", "एक खराब लिखी वेबसाइट ढूंढें और उसकी कॉपी का एक पृष्ठ अधिक प्रभावी होने के लिए फिर से लिखें।", "आप जिस ब्रांड की प्रशंसा करते हैं, उसके लिए एक-सप्ताह का सामग्री कैलेंडर बनाएं।"], gu: ["તમે જે વિષયના નિષ્ણાત છો તેના પર એક વ્યાવસાયિક બ્લોગ અથવા ન્યૂઝલેટર શરૂ કરો.", "ખરાબ રીતે લખેલી વેબસાઇટ શોધો અને તેની કોપીનું એક પૃષ્ઠ વધુ અસરકારક બનાવવા માટે ફરીથી લખો.", "તમે જે બ્રાન્ડની પ્રશંસા કરો છો તેના માટે એક-અઠવાડિયાનું કન્ટેન્ટ કેલેન્ડર બનાવો."] } },
+                    "Research & Analytics": { name: {en: "Research & Analytics", hi: "अनुसंधान और विश्लेષिकी", gu: "સંશોધન અને વિશ્લેષણ"}, signals: [], description: { en: "This field is for the intellectually curious who enjoy uncovering insights from data. It involves asking the right questions, being methodical, and telling stories with data.", hi: "यह क्षेत्र उन बौद्धिक रूप से जिज्ञासु लोगों के लिए है जो डेटा से अंतर्दृष्टि उजागर करने का आनंद लेते हैं। इसमें सही प्रश्न पूछना, व्यवस्थित होना और डेटा के साथ कहानियां सुनाना शामिल है।", gu: "આ ક્ષેત્ર એવા બૌદ્ધિક રીતે જિજ્ઞાસુ લોકો માટે છે જેઓ ડેટામાંથી આંતરદૃષ્ટિ ઉજાગર કરવાનો આનંદ માણે છે. તેમાં સાચા પ્રશ્નો પૂછવા, પદ્ધતિસર હોવું અને ડેટા સાથે વાર્તાઓ કહેવાનો સમાવેશ થાય છે." }, qualities: { en: ["Highly Analytical", "Detail-Oriented & Meticulous", "Naturally Inquisitive", "Objective & Methodical"], hi: ["अत्यधिक विश्लेषणात्मक", "विस्तार-उन्मुख और सावधानीपूर्वक", "स्वाभाविक रूप से जिज्ञासु", "उद्देश्यपूर्ण और व्यवस्थित"], gu: ["અત્યંત વિશ્લેષણાત્મક", "વિગત-લક્ષી અને ઝીણવટભર્યું", "સ્વાભાવિક રીતે જિજ્ઞાસુ", "ઉદ્દેશ્ય અને પદ્ધતિસર"] }, careerPaths: { en: ["Data Analyst", "Market Researcher", "User Researcher (UXR)", "Business Intelligence (BI) Analyst", "Academic Researcher"], hi: ["डेटा एनालिस्ट", "मार्केट रिसर्चर", "यूजर रिसर्चर (UXR)", "बिजनेस इंटेलिजेंस (BI) एनालिस्ट", "अकादमिक रिसर्चर"], gu: ["ડેટા એનાલિસ્ટ", "માર્કેટ રિસર્ચર", "વપરાશકર્તા સંશોધક (UXR)", "બિઝનેસ ઇન્ટેલિજન્સ (BI) એનાલિસ્ટ", "શૈક્ષણિક સંશોધક"] }, firstSteps: { en: ["Find a public dataset and use Google Sheets or Python to find three key insights.", "Write a one-page summary and critique of a research paper that interests you.", "Conduct a small survey among 10 friends and analyze the results."], hi: ["एक सार्वजनिक डेटासेट ढूंढें और तीन प्रमुख अंतर्दृष्टि खोजने के लिए Google शीट्स या पायथन का उपयोग करें।", "आपकी रुचि वाले एक शोध पत्र का एक-पृष्ठ का सारांश और आलोचना लिखें।", "10 दोस्तों के बीच एक छोटा सर्वेक्षण करें और परिणामों का विश्लेषण करें।"], gu: ["એક સાર્વજનિક ડેટાસેટ શોધો અને ત્રણ મુખ્ય આંતરદૃષ્ટિ શોધવા માટે Google શીટ્સ અથવા પાયથોનનો ઉપયોગ કરો.", "તમને રસ હોય તેવા સંશોધન પત્રનો એક-પૃષ્ઠનો સારાંશ અને ટીકા લખો.", "10 મિત્રો વચ્ચે એક નાનો સર્વે કરો અને પરિણામોનું વિશ્લેષણ કરો."] } },
+                    "Operations & Project Management": { name: {en: "Operations & Project Management", hi: "संचालन और परियोजना प्रबंधन", gu: "ઓપરેશન્સ અને પ્રોજેક્ટ મેનેજમેન્ટ"}, signals: [], description: { en: "For those who thrive on organization and efficiency. This path involves planning, executing, and overseeing projects to ensure they are completed on time and within budget.", hi: "उन लोगों के लिए जो संगठन और दक्षता पर पनपते हैं। इस पथ में परियोजनाओं की योजना बनाना, उन्हें क्रियान्वित करना और उनकी देखरेख करना शामिल है ताकि यह सुनिश्चित हो सके कि वे समय पर और बजट के भीतर पूरी हो जाएं।", gu: "જેઓ સંગઠન અને કાર્યક્ષમતા પર ખીલે છે તેમના માટે. આ માર્ગમાં પ્રોજેક્ટ્સનું આયોજન, અમલીકરણ અને દેખરેખ રાખવાનો સમાવેશ થાય છે જેથી તે સમયસર અને બજેટની અંદર પૂર્ણ થાય તેની ખાતરી કરી શકાય." }, qualities: { en: ["Highly Organized", "Process-Oriented", "Clear Communicator", "Proactive Problem-Solver"], hi: ["अत्यधिक संगठित", "प्रक्रिया-उन्मुख", "स्पष्ट संचारक", "सक्रिय समस्या-समाधानकर्ता"], gu: ["અત્યંત સંગઠિત", "પ્રક્રિયા-લક્ષી", "સ્પષ્ટ સંચારક", "સક્રિય સમસ્યા-નિરાકરણકર્તા"] }, careerPaths: { en: ["Project Manager", "Operations Manager", "Scrum Master", "Supply Chain Analyst", "Chief of Staff"], hi: ["प्रोजेक्ट मैनेजर", "ऑपरेशंस मैनेजर", " scrum मास्टर", "सप्लाई चेन एनालिस्ट", "चीफ ऑफ स्टाफ"], gu: ["પ્રોજેક્ટ મેનેજર", "ઓપરેશન્સ મેનેજર", "સ્ક્રમ માસ્ટર", "સપ્લાય ચેઇન એનાલિસ્ટ", "ચીફ ઓફ સ્ટાફ"] }, firstSteps: { en: ["Use a tool like Trello or Asana to plan and manage a personal project for one week.", "Create a detailed process document ('how-to' guide) for a routine task you perform.", "Volunteer to organize a small club or team event and document the plan."], hi: ["एक सप्ताह के लिए एक व्यक्तिगत परियोजना की योजना बनाने और उसे प्रबंधित करने के लिए ट्रेलो या आसन जैसे उपकरण का उपयोग करें।", "आप जो नियमित कार्य करते हैं, उसके लिए एक विस्तृत प्रक्रिया दस्तावेज़ ('कैसे करें' गाइड) बनाएं।", "एक छोटे क्लब या टीम कार्यक्रम को आयोजित करने के लिए स्वयंसेवा करें और योजना का दस्तावेजीकरण करें।"], gu: ["એક અઠવાડિયા માટે વ્યક્તિગત પ્રોજેક્ટની યોજના બનાવવા અને તેનું સંચાલન કરવા માટે ટ્રેલો અથવા આસના જેવા સાધનનો ઉપયોગ કરો.", "તમે જે નિયમિત કાર્ય કરો છો તેના માટે વિગતવાર પ્રક્રિયા દસ્તાવેજ ('કેવી રીતે' માર્ગદર્શિકા) બનાવો.", "નાના ક્લબ અથવા ટીમ ઇવેન્ટનું આયોજન કરવા માટે સ્વયંસેવક અને યોજનાનું દસ્તાવેજીકરણ કરો."] } }
+                };
+
+                const keywordTags = {
+                    teach: ["Education & Coaching"], learn: ["Research & Analytics"], explain: ["Education & Coaching"],
+                    art: ["Creative Arts & Design"], creative: ["Creative Arts & Design"], design: ["Creative Arts & Design"], draw: ["Creative Arts & Design"], paint: ["Creative Arts & Design"],
+                    code: ["Technology & Development"], tech: ["Technology & Development"], build: ["Technology & Development"], computer: ["Technology & Development"],
+                    business: ["Business & Entrepreneurship"], startup: ["Business & Entrepreneurship"], sell: ["Business & Entrepreneurship"], money: ["Business & Entrepreneurship"],
+                    help: ["Social Impact & Care"], social: ["Social Impact & Care"], community: ["Social Impact & Care"], volunteer: ["Social Impact & Care"],
+                    write: ["Content & Writing"], content: ["Content & Writing"], story: ["Content & Writing"], blog: ["Content & Writing"],
+                    research: ["Research & Analytics"], data: ["Research & Analytics"], analyze: ["Research & Analytics"], study: ["Research & Analytics"],
+                    organize: ["Operations & Project Management"], plan: ["Operations & Project Management"], manage: ["Operations & Project Management"], system: ["Operations & Project Management"]
+                };
+
+                answers.value.forEach((answer, index) => {
+                    const question = questions[index];
+                    
+                    answer.selected.forEach(option => {
+                        if (question.tags && question.tags[option]) {
+                            question.tags[option].forEach(tagKey => {
+                                const tagName = Object.keys(nicheDetails).find(k => k.includes(tagKey));
+                                if (tagName) {
+                                    tagCounts[tagName] = (tagCounts[tagName] || 0) + 1;
+                                    if(!nicheDetails[tagName].signals.includes(option)){
+                                        nicheDetails[tagName].signals.push(option);
+                                    }
+                                }
+                            });
+                        }
+                    });
+
+                    const text = answer.otherText.toLowerCase();
+                    for (const keyword in keywordTags) {
+                        if (text.includes(keyword)) {
+                            keywordTags[keyword].forEach(tagName => {
+                                tagCounts[tagName] = (tagCounts[tagName] || 0) + 1.5; // Give more weight to free text
+                                if(!nicheDetails[tagName].signals.includes(`'${keyword}'`)){
+                                    nicheDetails[tagName].signals.push(`'${keyword}'`);
+                                 }
+                            });
+                        }
+                    }
+                });
+
+                const sortedNiches = Object.entries(tagCounts).sort(([, a], [, b]) => b - a);
+                const top3 = sortedNiches.slice(0, 3);
+                
+                results.value.niches = top3.map(([name, _]) => {
+                    const reasonText = nicheDetails[name].signals.length > 0
+                        ? `${translations[language.value].basedOnInterest} ${nicheDetails[name].signals.slice(0,2).join(', ')}.`
+                        : "";
+                    return {
+                        name: nicheDetails[name].name[language.value],
+                        reason: reasonText
+                    };
+                });
+                
+                if (top3.length > 0) {
+                    const topNicheName = top3[0][0];
+                    const details = nicheDetails[topNicheName];
+                    const lang = language.value;
+                    results.value.topNiche = {
+                        name: details.name[lang],
+                        description: details.description[lang],
+                        qualities: details.qualities[lang],
+                        careerPaths: details.careerPaths[lang],
+                        firstSteps: details.firstSteps[lang]
+                    };
+                } else {
+                     results.value.topNiche = { name: '', description: '', qualities: [], careerPaths: [], firstSteps: [] };
+                }
+
+                const answeredQuestions = answers.value.filter(a => a.selected.length > 0 || a.otherText.length > 0).length;
+                let confidenceReason = "";
+                let confidenceLevel = "";
+                
+                if (answeredQuestions < 10) {
+                    confidenceLevel = language.value === 'hi' ? "कम" : language.value === 'gu' ? "ઓછો" : "Low";
+                    confidenceReason = language.value === 'hi' ? "अधिक सटीक परिणामों के लिए अधिक प्रश्नों के उत्तर दें।" : language.value === 'gu' ? "વધુ સચોટ પરિણામો માટે વધુ પ્રશ્નોના જવાબ આપો." : "Answer more questions for a more accurate result.";
+                } else if (top3.length >= 2 && top3[0][1] > top3[1][1] * 1.5) {
+                    confidenceLevel = language.value === 'hi' ? "उच्च" : language.value === 'gu' ? "ઉચ્ચ" : "High";
+                    confidenceReason = language.value === 'hi' ? "आपके उत्तर एक स्पष्ट दिशा की ओर इशारा करते हैं।" : language.value === 'gu' ? "તમારા જવાબો સ્પષ્ટ દિશા તરફ નિર્દેશ કરે છે." : "Your answers point towards a clear direction.";
+                } else {
+                    confidenceLevel = language.value === 'hi' ? "मध्यम" : language.value === 'gu' ? "મધ્યમ" : "Medium";
+                    confidenceReason = language.value === 'hi' ? "आपके कई हित हैं। इन शीर्ष क्षेत्रों का पता लगाएं।" : language.value === 'gu' ? "તમને ઘણા રસ છે. આ ટોચના ક્ષેત્રોનું અન્વેષણ કરો." : "You have several strong interests. Explore these top areas.";
+                }
+
+                results.value.confidence = { level: confidenceLevel, reason: confidenceReason };
+            };
+
+            const tryAgain = () => {
+                currentQuestionIndex.value = 0;
+                answers.value = questions.map(() => ({ selected: [], otherText: '' }));
+                geminiAnalysis.value = null; // Reset Gemini analysis
+                geminiError.value = null;
+                screen.value = 'landing';
+            };
+
+            const copyResults = () => {
+                const lang = language.value;
+                const { niches, topNiche, confidence } = results.value;
+                let textToCopy = `
+${translations[lang].resultsTitle}
+
+--- ${translations[lang].nichesTitle} ---
+${niches.map((niche, i) => `${i+1}. ${niche.name}\n   ${niche.reason}`).join('\n\n')}
+
+--- ${translations[lang].deepDiveTitle}: ${topNiche.name} ---
+${topNiche.description}
+
+${translations[lang].qualitiesTitle}:
+${topNiche.qualities.map(item => `- ${item}`).join('\n')}
+
+${translations[lang].careerPathsTitle}:
+${topNiche.careerPaths.join(', ')}
+
+${translations[lang].firstStepsTitle}:
+${topNiche.firstSteps.map((item, i) => `${i+1}. ${item}`).join('\n')}
+
+--- ${translations[lang].confidenceTitle} ---
+${confidence.level}: ${confidence.reason}
+                `;
+
+                if (geminiAnalysis.value) {
+                    const gemini = geminiAnalysis.value;
+                    textToCopy += `
+
+--- ${translations[lang].geminiReportTitle} ---
+
+${translations[lang].geminiNarrativeTitle}:
+${gemini.personalNarrative}
+
+${translations[lang].geminiTalentsTitle}:
+${gemini.hiddenTalents.map(item => `- ${item}`).join('\n')}
+
+${translations[lang].geminiProjectTitle}:
+${gemini.creativeFirstProject.title}
+${gemini.creativeFirstProject.description}
+                    `;
+                }
+
+                textToCopy += `\n${translations[lang].footerText}`;
+
+                navigator.clipboard.writeText(textToCopy.trim()).then(() => {
+                    copyButtonText.value = translations[lang].copied;
+                    setTimeout(() => {
+                        copyButtonText.value = translations[lang].copyInsights;
+                    }, 2000);
+                });
+            };
+
+            const initializeFirebase = async () => {
+                try {
+                    await signInAnonymously(auth);
+                    counterRef = doc(db, `/artifacts/${appId}/public/data/counters`, "main-counter");
+                    onSnapshot(counterRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            accessCounter.value = docSnap.data().count || 0;
+                        } else {
+                           accessCounter.value = 0;
+                        }
+                    }, (error) => {
+                        console.error("Error listening to counter doc:", error);
+                    });
+
+                } catch (e) {
+                    console.error("Firebase initialization failed:", e);
+                }
+            };
+
+            onMounted(() => {
+                initializeFirebase();
+                setLanguage('en'); 
+            });
+
+            return {
+                screen, language, accessCounter, currentQuestionIndex, questions, answers, results, copyButtonText,
+                activeTooltipId, geminiAnalysis, isGeminiLoading, geminiError,
+                translations, currentQuestion, progressPercentage, confidenceColor,
+                setLanguage, startQuiz, nextQuestion, prevQuestion, finishQuiz, tryAgain, copyResults,
+                toggleTooltip, getGeminiAnalysis
+            };
+        }
+    }).mount('#app');
+    </script>
+
+</body>
+</html>
+
